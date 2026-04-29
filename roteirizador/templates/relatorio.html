@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Relatório de Entregas</title>
+
+<style>
+
+body{
+font-family: Arial;
+margin:40px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th, td{
+border:1px solid black;
+padding:8px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Relatório de Rota Otimizada</h2>
+
+<p>
+<b>Ponto inicial:</b><br>
+{{empresa.nome}}<br>
+Lat: {{empresa.lat}}<br>
+Lon: {{empresa.lon}}
+</p>
+
+<table>
+
+<tr>
+<th>Ordem</th>
+<th>Endereço</th>
+<th>Latitude</th>
+<th>Longitude</th>
+</tr>
+
+{% for p in rota %}
+
+<tr>
+<td>{{loop.index}}</td>
+<td>{{p.endereco}}</td>
+<td>{{p.lat}}</td>
+<td>{{p.lon}}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+<br>
+
+<button onclick="window.print()">Imprimir</button>
+
+</body>
+</html>

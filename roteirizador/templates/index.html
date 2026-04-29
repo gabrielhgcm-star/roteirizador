@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Roteirizador TSP</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+
+body{
+font-family: Arial;
+margin:20px;
+}
+
+h2{
+margin-bottom:5px;
+}
+
+form{
+margin-bottom:10px;
+}
+
+button{
+padding:5px 10px;
+margin-left:5px;
+cursor:pointer;
+}
+
+#mapa{
+height:500px;
+margin-top:20px;
+border:1px solid #ccc;
+}
+
+.container{
+display:flex;
+gap:50px;
+}
+
+.lista{
+border:1px solid #ccc;
+padding:10px;
+width:300px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Roteirizador com TSP</h2>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div style="color:red; margin-bottom:15px;">
+{% for msg in messages %}
+<p>{{msg}}</p>
+{% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<p>
+<b>Ponto inicial:</b>
+{{empresa.nome}}
+(Lat: {{empresa.lat}}, Lon: {{empresa.lon}})
+</p>
+
+<a href="/relatorio" target="_blank">
+<button>Gerar Relatório de Rota</button>
+</a>
+
+<hr>
+
+<div class="container">
+
+<div>
+
+<h3>Adicionar Entrega</h3>
+
+<form method="POST" action="/add_entrega">
+
+<input name="endereco" size="40" required>
+
+<button type="submit">Adicionar</button>
+
+</form>
+
+<div class="lista">
+
+<h4>Entregas cadastradas</h4>
+
+{% for e in entregas %}
+
+<p>
+{{e[1]}}
+<a href="/remover_entrega/{{e[0]}}">
+<button>Remover</button>
+</a>
+</p>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+
+<div>
+
+<h3>Adicionar Entregador</h3>
+
+<form method="POST" action="/add_entregador">
+
+<input name="nome" required>
+
+<button type="submit">Adicionar</button>
+
+</form>
+
+<div class="lista">
+
+<h4>Entregadores</h4>
+
+{% for ent in entregadores %}
+
+<p>
+{{ent[1]}}
+<a href="/remover_entregador/{{ent[0]}}">
+<button>Remover</button>
+</a>
+</p>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+</div>
+
+<div id="mapa"></div>
+
+<script>
+
+var map = L.map('mapa').setView(
+[{{empresa.lat}}, {{empresa.lon}}], 13
+);
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+).addTo(map);
+
+fetch("/dados_mapa")
+
+.then(r => r.json())
+
+.then(data => {
+
+    // EMPRESA
+    L.marker(
+    [data.empresa.lat, data.empresa.lon]
+    ).addTo(map)
+    .bindPopup("Empresa")
+    .openPopup();
+
+    // ENTREGAS
+    data.entregas.forEach(p => {
+        L.marker([p.lat, p.lon])
+        .addTo(map)
+        .bindPopup(p.endereco);
+    });
+
+    // ROTA REAL (OSRM)
+    if (data.geometria) {
+
+        const rota = L.geoJSON(data.geometria, {
+            style: {
+                color: "blue",
+                weight: 5
+            }
+        }).addTo(map);
+
+        // ajustar zoom automaticamente
+        map.fitBounds(rota.getBounds());
+    }
+
+});
+
+</script>
+
+</body>
+</html>
